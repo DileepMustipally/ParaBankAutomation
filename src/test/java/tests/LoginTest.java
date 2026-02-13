@@ -36,16 +36,17 @@ public class LoginTest extends BaseTest {
         loginButton.click();
 
         // 6️⃣ Explicit wait for Accounts Overview heading
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(50));
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         wait.until(
                 ExpectedConditions.visibilityOfElementLocated(
                         By.xpath("//*[@id='showOverview']/h1")));
 
         // 7️⃣ Verify successful login
-        Assert.assertTrue(driver.getPageSource().contains("Accounts Overview"),
-                "Login failed - Accounts Overview not found");
+        WebElement overviewHeading = driver.findElement(By.xpath("//*[@id='showOverview']/h1"));
+        Assert.assertEquals(overviewHeading.getText(), "Accounts Overview");
 
-                //Open New Account
+
+        //Open New Account
 
         WebElement openNewAccount = driver.findElement(By.linkText("Open New Account"));
         Assert.assertTrue(openNewAccount.isDisplayed(), "open new account is not displayed");
@@ -60,18 +61,31 @@ public class LoginTest extends BaseTest {
 
         WebElement accountTypeDropdown = driver.findElement(By.id("type"));
         Select accountType = new Select(accountTypeDropdown);
-        accountType.selectByContainsVisibleText("SAVINGS");
+        accountType.selectByVisibleText("SAVINGS");
 
         //Open New Account Button
 
         WebElement openNewAccountButton = driver.findElement(By.className("button"));
         openNewAccountButton.click();
+        System.out.println("URL after click: " + driver.getCurrentUrl());
+
 
 
         // Validation for Account Opened
-        WebElement accountOpenedText = wait.until(ExpectedConditions.visibilityOfElementLocated(By.className("title")));
+        WebElement accountOpenedText = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.xpath("//h1[text()='Account Opened!']")
+                )
+        );
 
-        Assert.assertTrue(accountOpenedText.isDisplayed(), "Account Opened page is not displayed");
+        Assert.assertTrue(accountOpenedText.isDisplayed(),
+                "Account Opened page is not displayed");
+
+
+        //Account number Validation
+        WebElement newAccountNumber = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("newAccountId")));
+        String accountNumber = newAccountNumber.getText();
+        System.out.println("New Account Number is: + accountNumber");
 
 
 
